@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 9 Math: Set Simulation & MCQ Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --text: #1e293b;
+            --set-a-color: #e11d48; 
+            --set-b-color: #2563eb; 
+            --shading-color: #fbbf24; 
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif; 
+            background-color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            width: 100%;
+            max-width: 1150px;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 { color: var(--primary); font-size: 36px; margin: 0; }
+        h2 { color: var(--secondary); font-size: 24px; margin: 5px 0; }
+
+        .simulation-section {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .sim-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 18px;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--secondary); }
+
+        .op-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn-op { background: var(--secondary); color: white; }
+        .btn-op:hover { background: var(--primary); }
+        .active-op { background: var(--accent); color: white; }
+
+        .sim-visual {
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            min-height: 420px;
+            position: relative;
+        }
+
+        .venn-svg { width: 100%; height: auto; max-width: 480px; }
+        .circle { fill-opacity: 0.05; stroke-width: 3; transition: 0.5s; }
+        .circle-a { stroke: var(--set-a-color); fill: var(--set-a-color); }
+        .circle-b { stroke: var(--set-b-color); fill: var(--set-b-color); }
+        .shading { fill: var(--shading-color); fill-opacity: 0.8; stroke: none; pointer-events: none; transition: d 0.3s ease; }
+        .element-text { font-size: 15px; font-weight: bold; fill: #1e293b; text-anchor: middle; paint-order: stroke; stroke: white; stroke-width: 3px; }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff;
+            border-left: 5px solid var(--accent);
+            width: 100%;
+            font-size: 18px;
+        }
+
+        .quiz-section {
+            background: #fff;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .question-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 6px solid var(--primary);
+        }
+
+        .question-text { font-size: 20px; font-weight: bold; margin-bottom: 15px; display: block; }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-label {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            font-size: 18px;
+        }
+
+        .option-label:hover { background: #f1f5f9; border-color: var(--secondary); }
+        
+        input[type="radio"] { transform: scale(1.3); cursor: pointer; }
+        
+        .correct-opt { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .wrong-opt { background: #fee2e2 !important; border-color: #ef4444 !important; }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .btn-refresh { background: var(--primary); color: white; }
+        .btn-check { background: #10b981; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="presentation-container">
+    <div class="header">
+        <h1>समूहका क्रियाहरू: सिमुलेशन र MCQ क्विज</h1>
+        <h2>कक्षा ९ - गणित</h2>
+    </div>
+
+    <!-- Simulation Section -->
+    <div class="simulation-section">
+        <div class="sim-controls">
+            <h3>अन्तरक्रियात्मक सिमुलेशन (Venn Simulation)</h3>
+            <p>सदस्यहरू लेख्नुहोस्, ती स्वतः चित्रमा देखिनेछन् (कमा , ले छुट्याउनुहोस्):</p>
+            
+            <div class="input-group">
+                <label><strong>सर्वव्यापक समूह (Universal Set U):</strong></label>
+                <input type="text" id="setU" value="1, 2, 3, 4, 5, 6, 7, 8, 9" placeholder="उदाहरण: 1, 2, 3, 4, 5" oninput="runSimulation()">
+            </div>
+
+            <div class="input-group">
+                <label><strong>समूह A (Set A):</strong></label>
+                <input type="text" id="setA" value="1, 2, 3, 4" placeholder="उदाहरण: 1, 2, 3" oninput="runSimulation()">
+            </div>
+            
+            <div class="input-group">
+                <label><strong>समूह B (Set B):</strong></label>
+                <input type="text" id="setB" value="3, 4, 5, 6" placeholder="उदाहरण: 3, 4, 5" oninput="runSimulation()">
+            </div>
+
+            <div class="op-buttons">
+                <button class="btn btn-op active-op" onclick="setOp('union', this)">A ∪ B (संयोजन)</button>
+                <button class="btn btn-op" onclick="setOp('intersection', this)">A ∩ B (प्रतिच्छेदन)</button>
+                <button class="btn btn-op" onclick="setOp('diffAB', this)">A - B (फरक)</button>
+                <button class="btn btn-op" onclick="setOp('diffBA', this)">B - A (फरक)</button>
+                <button class="btn btn-op" onclick="setOp('compUnion', this)">(A ∪ B)' (संयोजनको पूरक)</button>
+                <button class="btn btn-op" onclick="setOp('compA', this)">A' (A को पूरक)</button>
+                <button class="btn btn-op" onclick="setOp('compB', this)">B' (B को पूरक)</button>
+                <button class="btn btn-op" onclick="setOp('universal', this)">U (सर्वव्यापक समूह)</button>
+            </div>
+            
+            <div class="result-box" id="simResult">
+                नतिजा यहाँ देखिनेछ...
+            </div>
+        </div>
+
+        <div class="sim-visual">
+            <svg viewBox="0 0 400 250" class="venn-svg" id="vennSvg">
+                <!-- Shading Path -->
+                <path id="shadePath" d="" class="shading" fill-rule="evenodd" />
+
+                <!-- Universal Rect -->
+                <rect x="10" y="10" width="380" height="230" fill="none" stroke="#64748b" stroke-width="2" />
+                <text x="25" y="32" font-weight="bold" fill="#64748b" font-size="16">U</text>
+
+                <!-- Circle A -->
+                <circle cx="150" cy="125" r="80" class="circle circle-a" />
+                <text x="80" y="60" font-weight="bold" fill="var(--set-a-color)" font-size="18">A</text>
+
+                <!-- Circle B -->
+                <circle cx="250" cy="125" r="80" class="circle circle-b" />
+                <text x="320" y="60" font-weight="bold" fill="var(--set-b-color)" font-size="18">B</text>
+
+                <!-- Elements Layer -->
+                <g id="elementsLayer"></g>
+            </svg>
+            <p style="font-size: 14px; color: #64748b; margin-top: 15px;">
+                <span style="color:var(--set-a-color)">●</span> समूह A | 
+                <span style="color:var(--set-b-color)">●</span> समूह B | 
+                <span style="color:var(--shading-color)">●</span> छनौट गरिएको भाग
+            </p>
+        </div>
+    </div>
+
+    <!-- Quiz Section -->
+    <div class="quiz-section">
+        <h3 style="text-align: center; color: var(--primary); margin-top: 0;">बहुवैकल्पिक प्रश्नावली (Practice Quiz)</h3>
+        <p style="text-align: center; margin-bottom: 30px;">सही विकल्प छनौट गर्नुहोस्। नयाँ प्रश्नका लागि 'नयाँ प्रश्न' थिच्नुहोस्।</p>
+        
+        <div id="quiz-container">
+            <!-- Questions load here -->
+        </div>
+
+        <div class="quiz-footer">
+            <button class="btn btn-refresh" onclick="loadNewQuiz()"><i class="fa-solid fa-rotate"></i> नयाँ प्रश्नहरू</button>
+            <button class="btn btn-check" onclick="checkQuiz()"><i class="fa-solid fa-circle-check"></i> उत्तर जाँच्नुहोस्</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentOp = 'union';
+
+    function setOp(op, btn) {
+        currentOp = op;
+        document.querySelectorAll('.btn-op').forEach(b => b.classList.remove('active-op'));
+        btn.classList.add('active-op');
+        runSimulation();
+    }
+
+    function runSimulation() {
+        const uStr = document.getElementById('setU').value;
+        const aStr = document.getElementById('setA').value;
+        const bStr = document.getElementById('setB').value;
+
+        // Clean unique arrays
+        const U = [...new Set(uStr.split(',').map(s => s.trim()).filter(s => s !== ''))];
+        const A_raw = [...new Set(aStr.split(',').map(s => s.trim()).filter(s => s !== ''))];
+        const B_raw = [...new Set(bStr.split(',').map(s => s.trim()).filter(s => s !== ''))];
+
+        const A = A_raw;
+        const B = B_raw;
+
+        const intersection = A.filter(x => B.includes(x));
+        const onlyA = A.filter(x => !B.includes(x));
+        const onlyB = B.filter(x => !A.includes(x));
+        const union = [...new Set([...A, ...B])];
+        const outside = U.filter(x => !union.includes(x));
+
+        let pathD = "";
+
+        // Math Constants
+        const topY = 125 - 62.45; 
+        const botY = 125 + 62.45;
+        
+        const rectPath = "M 10,10 H 390 V 240 H 10 Z";
+        const circleAPath = "M 150, 125 m -80, 0 a 80,80 0 1,0 160,0 a 80,80 0 1,0 -160,0";
+        const circleBPath = "M 250, 125 m -80, 0 a 80,80 0 1,0 160,0 a 80,80 0 1,0 -160,0";
+        
+        const intersectionShape = `M 200,${topY} A 80,80 0 0,1 200,${botY} A 80,80 0 0,1 200,${topY}`;
+        const onlyAShape = `M 200,${topY} A 80,80 0 1,0 200,${botY} A 80,80 0 0,1 200,${topY}`;
+        const onlyBShape = `M 200,${topY} A 80,80 0 0,1 200,${botY} A 80,80 0 1,0 200,${topY}`;
+        const unionBoundary = `M 200,${topY} A 80,80 0 1,0 200,${botY} A 80,80 0 1,0 200,${topY}`;
+
+        switch(currentOp) {
+            case 'union':
+                pathD = unionBoundary;
+                document.getElementById('simResult').innerHTML = `<strong>A ∪ B =</strong> { ${union.join(', ')} }`;
+                break;
+            case 'intersection':
+                pathD = intersectionShape;
+                document.getElementById('simResult').innerHTML = `<strong>A ∩ B =</strong> { ${intersection.join(', ')} }`;
+                break;
+            case 'diffAB':
+                pathD = onlyAShape;
+                document.getElementById('simResult').innerHTML = `<strong>A - B =</strong> { ${onlyA.join(', ')} }`;
+                break;
+            case 'diffBA':
+                pathD = onlyBShape;
+                document.getElementById('simResult').innerHTML = `<strong>B - A =</strong> { ${onlyB.join(', ')} }`;
+                break;
+            case 'compUnion':
+                pathD = rectPath + " " + unionBoundary;
+                document.getElementById('simResult').innerHTML = `<strong>(A ∪ B)' =</strong> { ${outside.join(', ')} }`;
+                break;
+            case 'compA':
+                pathD = rectPath + " " + circleAPath;
+                const outsideA = U.filter(x => !A.includes(x));
+                document.getElementById('simResult').innerHTML = `<strong>A' =</strong> { ${outsideA.join(', ')} }`;
+                break;
+            case 'compB':
+                pathD = rectPath + " " + circleBPath;
+                const outsideB = U.filter(x => !B.includes(x));
+                document.getElementById('simResult').innerHTML = `<strong>B' =</strong> { ${outsideB.join(', ')} }`;
+                break;
+            case 'universal':
+                pathD = rectPath;
+                document.getElementById('simResult').innerHTML = `<strong>U =</strong> { ${U.join(', ')} }`;
+                break;
+        }
+
+        document.getElementById('shadePath').setAttribute('d', pathD);
+        updateElementsInVenn(onlyA, onlyB, intersection, outside);
+    }
+
+    function updateElementsInVenn(onlyA, onlyB, intersection, outside) {
+        const layer = document.getElementById('elementsLayer');
+        layer.innerHTML = '';
+
+        const renderItems = (list, cx, cy, radiusRange, isOutside = false) => {
+            list.forEach((item, i) => {
+                let x, y;
+                if (!isOutside) {
+                    const angle = (i * (360 / Math.max(list.length, 1))) * (Math.PI / 180);
+                    const r = radiusRange * (0.3 + (i / Math.max(list.length, 1)) * 0.4); 
+                    x = cx + Math.cos(angle) * r;
+                    y = cy + Math.sin(angle) * r;
+                } else {
+                    let attempts = 0;
+                    do {
+                        x = 30 + Math.random() * 340;
+                        y = 30 + Math.random() * 190;
+                        attempts++;
+                        const distA = Math.sqrt((x-150)**2 + (y-125)**2);
+                        const distB = Math.sqrt((x-250)**2 + (y-125)**2);
+                        if (distA > 90 && distB > 90) break;
+                    } while (attempts < 50);
+                }
+                
+                const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                txt.setAttribute("x", x);
+                txt.setAttribute("y", y);
+                txt.setAttribute("class", "element-text");
+                txt.textContent = item;
+                layer.appendChild(txt);
+            });
+        };
+
+        renderItems(onlyA, 110, 125, 45);
+        renderItems(onlyB, 290, 125, 45);
+        renderItems(intersection, 200, 125, 25);
+        renderItems(outside, 0, 0, 0, true);
+    }
+
+    const questionBank = [
+        { q: "A = {1, 2}, B = {2, 3} भए A ∪ B कति हुन्छ?", opts: ["{1, 2}", "{2, 3}", "{1, 2, 3}", "{1, 3}"], a: "{1, 2, 3}" },
+        { q: "समूह A र B मा रहेका साझा सदस्यहरूको समूहलाई के भनिन्छ?", opts: ["संयोजन", "फरक", "प्रतिच्छेदन", "पूरक"], a: "प्रतिच्छेदन" },
+        { q: "U = {1, 2, 3, 4}, A = {1, 2} भए A' (पूरक) कति हुन्छ?", opts: ["{1, 2}", "{3, 4}", "{1, 4}", "{2, 3}"], a: "{3, 4}" },
+        { q: "A - B भन्नाले के बुझिन्छ?", opts: ["A मा मात्र पर्ने", "B मा मात्र पर्ने", "A र B दुवैमा पर्ने", "U मा नपर्ने"], a: "A मा मात्र पर्ने" },
+        { q: "यदि A ⊂ B भए A ∩ B के हुन्छ?", opts: ["A", "B", "U", "ϕ"], a: "A" },
+        { q: "n(A ∪ B) = n(A) + n(B) - n(A ∩ B) यो के को सूत्र हो?", opts: ["संयोजन", "प्रतिच्छेदन", "फरक", "पूरक"], a: "संयोजन" },
+        { q: "भेन चित्रमा आयतले कुन समूहलाई जनाउँछ?", opts: ["A", "B", "U", "ϕ"], a: "U" },
+        { q: "A' को पूरक (A')' के हुन्छ?", opts: ["A", "A'", "U", "ϕ"], a: "A" },
+        { q: "A ∪ A' गर्दा कुन समूह प्राप्त हुन्छ?", opts: ["A", "A'", "U", "ϕ"], a: "U" },
+        { q: "A ∩ A' गर्दा के प्राप्त हुन्छ?", opts: ["A", "A'", "U", "ϕ"], a: "ϕ" },
+        { q: "B - A भन्नाले कुन भाग बुझिन्छ?", opts: ["B मा मात्र पर्ने", "A मा मात्र पर्ने", "साझा भाग", "बाहिरी भाग"], a: "B मा मात्र पर्ने" },
+        { q: "A = {10, 20}, B = {20, 30} भए A - B कति हुन्छ?", opts: ["{10}", "{20}", "{30}", "{10, 20}"], a: "{10}" },
+        { q: "n(A) + n(A') के सँग बराबर हुन्छ?", opts: ["n(U)", "n(A ∪ B)", "n(A ∩ B)", "0"], a: "n(U)" }
+    ];
+
+    let currentQuestions = [];
+
+    function loadNewQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+        currentQuestions = [];
+        const shuffled = [...questionBank].sort(() => 0.5 - Math.random());
+        const selected = shuffled.slice(0, 5);
+        currentQuestions = selected;
+
+        selected.forEach((item, qIdx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            let optionsHtml = '';
+            item.opts.forEach((opt, oIdx) => {
+                optionsHtml += `
+                    <label class="option-label" id="label-${qIdx}-${oIdx}">
+                        <input type="radio" name="question-${qIdx}" value="${opt}">
+                        ${opt}
+                    </label>
+                `;
+            });
+            card.innerHTML = `
+                <span class="question-text">${qIdx + 1}. ${item.q}</span>
+                <div class="options-grid">${optionsHtml}</div>
+                <div id="msg-${qIdx}" style="margin-top:10px; font-weight:bold;"></div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function checkQuiz() {
+        currentQuestions.forEach((item, qIdx) => {
+            const options = document.getElementsByName(`question-${qIdx}`);
+            const msgDiv = document.getElementById(`msg-${qIdx}`);
+            let selectedValue = null;
+            let selectedIdx = -1;
+
+            for (let i = 0; i < options.length; i++) {
+                if (options[i].checked) {
+                    selectedValue = options[i].value;
+                    selectedIdx = i;
+                }
+                document.getElementById(`label-${qIdx}-${i}`).classList.remove('correct-opt', 'wrong-opt');
+            }
+
+            if (selectedValue === item.a) {
+                document.getElementById(`label-${qIdx}-${selectedIdx}`).classList.add('correct-opt');
+                msgDiv.innerHTML = '<span style="color:#10b981"><i class="fa-solid fa-check-circle"></i> सही उत्तर!</span>';
+            } else {
+                if (selectedIdx !== -1) {
+                    document.getElementById(`label-${qIdx}-${selectedIdx}`).classList.add('wrong-opt');
+                }
+                for (let i = 0; i < options.length; i++) {
+                    if (options[i].value === item.a) {
+                        document.getElementById(`label-${qIdx}-${i}`).classList.add('correct-opt');
+                    }
+                }
+                msgDiv.innerHTML = `<span style="color:#ef4444"><i class="fa-solid fa-times-circle"></i> गलत! सही उत्तर: ${item.a}</span>`;
+            }
+        });
+    }
+
+    window.onload = () => {
+        runSimulation();
+        loadNewQuiz();
+    };
+</script>
+</body>
+</html>
